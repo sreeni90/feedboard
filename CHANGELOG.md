@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-22)
 
 - Generated from the shared starter 0.1.0 (eb6c821).
 - Boards with board-local categories; submitted requests wait in a private review queue.

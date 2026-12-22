@@ -4,7 +4,7 @@ Self-hosted product feedback for small teams. Customers post feature requests an
 
 FeedBoard is one of ten small open-source Laravel applications built on the shared [Laravel SaaS Starter](https://github.com/sreeni90/laravel-saas-starter) (starter 0.1.0, see `STARTER_VERSION` and `.starter-origin`). It runs on ordinary shared hosting: PHP, MySQL or MariaDB, and optionally cron. No Redis, queue worker or Docker.
 
-Status: **0.1.0, not yet released.** The release checks still to do are listed in [docs/CHECKS.md](docs/CHECKS.md).
+Status: **0.1.0, released 2026-12-22** ([release page](https://github.com/sreeni90/feedboard/releases/tag/v0.1.0)). The release checks still to do are listed in [docs/CHECKS.md](docs/CHECKS.md).
 
 ## How it works
 
