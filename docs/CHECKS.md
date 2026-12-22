@@ -1,8 +1,40 @@
-# Shared checks
+# Checks
+
+Results of FeedBoard's own cases (A04-T01 to A04-T06) and the shared release cases (S-T01 to S-T10).
+
+## FeedBoard run of 22 December 2026 (0.1.0, pre-release)
+
+Environment: FeedBoard from starter 0.1.0 (eb6c821), Laravel 13.48.0, PHP 8.3.6, MariaDB 10.11.14 and SQLite. The automated suite (140 tests: 104 from the starter, 36 for FeedBoard) passes on MariaDB; on SQLite the two process-race tests and the full browser install are skipped. CI repeats the suite on PHP 8.3 with MySQL 8.4 and PHP 8.4 with MariaDB 10.11.
+
+| Case | Result | Evidence |
+| --- | --- | --- |
+| A04-T01 Two concurrent votes from one user | Pass | `VoteRaceTest` starts 8 separate PHP processes that cast the same user's vote on a real MariaDB database at the same instant: one row is stored and every process reports a total of 1. Four users voting twice each at once store 4 rows. Mutation check: replacing the insert-or-ignore with a check-then-insert (with a short pause) makes the test fail on the duplicate key, so the test does exercise the race. |
+| A04-T02 Search for the exact title of a pending post | Pass | `PublicBoardTest`: the title, body, link and count of pending and hidden posts never appear in search results, totals or the home page, also for the post's own author; the post page is a 404. |
+| A04-T03 Mark two posts as duplicates of each other | Pass | `ModerationTest`: the second link is rejected and nothing is stored; a three-post cycle, a self-link and a link to another board are rejected too. Duplicate edits lock the board row, so two concurrent edits cannot close a cycle. |
+| A04-T04 Comment on a hidden request | Pass | `VoteAndCommentTest`: 404 for hidden, pending and missing requests, and no comment row. |
+| A04-T05 Publish an unshipped item | Pass | `ReleaseTest`: the error names the item (“Still planned” (#2) is Planned, not shipped.), as it does for hidden items and items from another board; no changelog or link row is written. The form shows the errors in an alert. |
+| A04-T06 Hide an item after a roadmap view is cached | Pass | `ReleaseTest`: after a cached roadmap view, hiding the shipped item removes it from the next roadmap, the release page's links, search and the counts. Caches are keyed by `boards.public_version`, which every visible change bumps. |
+
+Demo script: `DemoSeeder` plays it through the application's own actions (request filed, approved, duplicate linked, voted on by another account, moved across the roadmap, release published). It ran twice on MariaDB without creating duplicates, and the public board, request, roadmap, changelog and release pages returned 200 over HTTP while the pending request returned 404.
+
+### Shared cases for FeedBoard
+
+| Case | Result | Evidence |
+| --- | --- | --- |
+| S-T01 Installer | Pass | Starter's `InstallerTest` passes unchanged (full install on MariaDB). Release ZIP: see the fresh-host run below. |
+| S-T02 Cross-workspace replay | Pass | Starter's `WorkspaceIsolationTest` plus `ModerationTest::test_managers_cannot_reach_another_workspaces_requests`: viewing or changing another workspace's requests, comments or boards returns 404, publishing to its board is refused, and no status event or change is written. |
+| S-T03 Removed member with an open screen | Pass | Starter's `MembershipTest`. FeedBoard's manager screens are plain forms that re-check the membership and role on every request; exports run synchronously. |
+| S-T04 Hidden fields | Pass | `BoardSetupTest`: `workspace_id` and `public_version` on boards, and `moderation`, `status` and `board_id` on submissions are ignored; `VoteAndCommentTest` shows `moderation` and `by_team` cannot be set by a commenter. Starter's `PrivilegeEscalationTest` passes. |
+| S-T05 Repeat a successful public request | Pass | Votes are idempotent (unique key, insert-or-ignore, delete by key). Request and comment forms carry a one-time submission key with a unique index; repeating the request returns the first record. |
+| S-T06 SMTP and cron disabled | Pass | Starter's `MailAndCronOutageTest`. FeedBoard sends no email and has no timed work, so saving requests, votes and moderation never depend on mail or cron. |
+| S-T07 Disallowed upload and private path | Pass | Starter's `PrivateFilesTest`. FeedBoard adds no uploads. |
+| S-T08 Long labels, keyboard and 360 px | Partly verified | `FeedBoardInterfaceTest`: every public and manager page has a skip link, a main landmark and a viewport, every control has a label, buttons have text, long titles wrap, the current page is marked, and release errors use `role="alert"`. **Still to do:** a manual pass in a real browser at 360 px with the keyboard only. No browser was available in the build environment. |
+| S-T09 Restore a snapshot | Pass | Starter's `BackupRestoreTest`, plus a manual run with the demo data on MariaDB: an encrypted `starter:backup`, then `starter:restore` into an empty database; boards, categories, posts, votes, comments, status events, changelogs and links all matched. |
+| S-T10 Upgrade the previous release | Not applicable | 0.1.0 is the first release. The FeedBoard migration rolls back and re-applies cleanly. |
+
+## Starter run, inherited from laravel-saas-starter 0.1.0
 
 Results of the shared release cases (S-T01 to S-T10) for the starter. Each generated application repeats these with its own product cases before release.
-
-## Run of 22 December 2026, starter 0.1.0 (pre-release)
 
 Environment: Laravel 13.48.0, Livewire 4.4.13, PHP 8.3.6 (CLI and the PHP built-in web server), Composer 2.8.12, Node 22.24. Databases: MariaDB 10.11.14, MySQL 8.0.46 and SQLite. The automated suite (104 tests) passed on all three, including the full browser install and the restore into a second database.
 
