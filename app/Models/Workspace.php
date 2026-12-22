@@ -55,6 +55,11 @@ class Workspace extends Model
         return $this->hasMany(Delivery::class);
     }
 
+    public function boards(): HasMany
+    {
+        return $this->hasMany(Board::class);
+    }
+
     public function isOwner(User $user): bool
     {
         return (int) $this->owner_user_id === (int) $user->getKey();

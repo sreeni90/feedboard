@@ -9,8 +9,17 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
+use App\Http\Controllers\Feedback\BoardController as PublicBoardController;
+use App\Http\Controllers\Feedback\ChangelogController;
+use App\Http\Controllers\Feedback\CommentController as PublicCommentController;
+use App\Http\Controllers\Feedback\PostController as PublicPostController;
+use App\Http\Controllers\Feedback\VoteController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\Manage\BoardController as ManageBoardController;
+use App\Http\Controllers\Manage\CommentController as ManageCommentController;
+use App\Http\Controllers\Manage\PostController as ManagePostController;
+use App\Http\Controllers\Manage\ReleaseController;
 use App\Http\Controllers\MembersController;
 use App\Http\Controllers\Operator\OperatorController;
 use App\Http\Controllers\ProfileController;
@@ -20,7 +29,23 @@ use App\Http\Controllers\WorkspaceSettingsController;
 use Illuminate\Support\Facades\Route;
 
 // Public pages
-Route::view('/', 'public.home')->name('home');
+Route::get('/', [PublicBoardController::class, 'index'])->name('home');
+
+// Public feedback boards: only enabled boards and approved requests are visible.
+Route::prefix('b/{board}')->group(function () {
+    Route::get('/', [PublicBoardController::class, 'show'])->name('boards.show');
+    Route::get('/roadmap', [PublicBoardController::class, 'roadmap'])->name('boards.roadmap');
+    Route::get('/changelog', [ChangelogController::class, 'index'])->name('boards.changelog');
+    Route::get('/changelog/{changelog}', [ChangelogController::class, 'show'])->name('boards.release');
+    Route::get('/posts/{post}', [PublicPostController::class, 'show'])->whereNumber('post')->name('posts.show');
+    Route::post('/posts', [PublicPostController::class, 'store'])->middleware(['auth', 'verified', 'throttle:feedback'])->name('posts.store');
+});
+
+Route::middleware(['auth', 'verified', 'throttle:feedback'])->group(function () {
+    Route::put('/posts/{post}/vote', [VoteController::class, 'update'])->whereNumber('post')->name('votes.update');
+    Route::delete('/posts/{post}/vote', [VoteController::class, 'destroy'])->whereNumber('post')->name('votes.destroy');
+    Route::post('/posts/{post}/comments', [PublicCommentController::class, 'store'])->whereNumber('post')->name('comments.store');
+});
 
 // Installer: closed until a setup secret exists, closed for good after setup.
 Route::prefix('install')->name('install.')->group(function () {
@@ -91,6 +116,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('/activity', [ActivityController::class, 'index'])->name('activity.index');
         Route::get('/activity/export', [ActivityController::class, 'export'])->name('activity.export');
+
+        // Feedback management (managers and the owner).
+        Route::get('/boards', [ManageBoardController::class, 'index'])->name('manage.boards.index');
+        Route::get('/boards/create', [ManageBoardController::class, 'create'])->name('manage.boards.create');
+        Route::post('/boards', [ManageBoardController::class, 'store'])->name('manage.boards.store');
+        Route::get('/boards/{board}', [ManageBoardController::class, 'edit'])->whereNumber('board')->name('manage.boards.edit');
+        Route::put('/boards/{board}', [ManageBoardController::class, 'update'])->whereNumber('board')->name('manage.boards.update');
+        Route::post('/boards/{board}/categories', [ManageBoardController::class, 'storeCategory'])->whereNumber('board')->name('manage.categories.store');
+        Route::delete('/boards/{board}/categories/{category}', [ManageBoardController::class, 'destroyCategory'])->whereNumber(['board', 'category'])->name('manage.categories.destroy');
+        Route::get('/moderation', [ManagePostController::class, 'queue'])->name('manage.moderation');
+        Route::get('/posts', [ManagePostController::class, 'index'])->name('manage.posts.index');
+        Route::get('/posts/{post}', [ManagePostController::class, 'show'])->whereNumber('post')->name('manage.posts.show');
+        Route::patch('/posts/{post}', [ManagePostController::class, 'update'])->whereNumber('post')->name('manage.posts.update');
+        Route::patch('/comments/{comment}', [ManageCommentController::class, 'update'])->whereNumber('comment')->name('manage.comments.update');
+        Route::get('/releases', [ReleaseController::class, 'index'])->name('manage.releases');
+        Route::post('/releases', [ReleaseController::class, 'store'])->name('manage.releases.store');
 
         Route::post('/deliveries/{delivery}/retry', [DeliveryController::class, 'retry'])->whereNumber('delivery')->name('deliveries.retry');
     });

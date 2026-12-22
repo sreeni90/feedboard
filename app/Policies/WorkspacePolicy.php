@@ -69,6 +69,12 @@ class WorkspacePolicy
         return $this->atLeast($user, $workspace, Role::Member);
     }
 
+    /** Boards, moderation, status changes and release notes. */
+    public function manageFeedback(User $user, Workspace $workspace): bool
+    {
+        return $this->atLeast($user, $workspace, Role::Manager);
+    }
+
     public function retryDelivery(User $user, Workspace $workspace): bool
     {
         return $this->atLeast($user, $workspace, Role::Owner);

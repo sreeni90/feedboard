@@ -9,6 +9,10 @@
         $links[] = ['Members', route('workspaces.members', $workspace->slug), request()->routeIs('workspaces.members')];
         $links[] = ['Files', route('files.index', $workspace->slug), request()->routeIs('files.*')];
         if ($role && $role->atLeast(\App\Enums\Role::Manager)) {
+            $links[] = ['Boards', route('manage.boards.index', $workspace->slug), request()->routeIs('manage.boards.*')];
+            $links[] = ['Moderation', route('manage.moderation', $workspace->slug), request()->routeIs('manage.moderation')];
+            $links[] = ['Requests', route('manage.posts.index', $workspace->slug), request()->routeIs('manage.posts.*')];
+            $links[] = ['Releases', route('manage.releases', $workspace->slug), request()->routeIs('manage.releases')];
             $links[] = ['Activity', route('activity.index', $workspace->slug), request()->routeIs('activity.*')];
             $links[] = ['Settings', route('workspaces.settings', $workspace->slug), request()->routeIs('workspaces.settings')];
         }
