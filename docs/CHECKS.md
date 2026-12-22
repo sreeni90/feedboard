@@ -4,7 +4,7 @@ Results of FeedBoard's own cases (A04-T01 to A04-T06) and the shared release cas
 
 ## FeedBoard run of 22 December 2026 (0.1.0, pre-release)
 
-Environment: FeedBoard from starter 0.1.0 (eb6c821), Laravel 13.48.0, PHP 8.3.6, MariaDB 10.11.14 and SQLite. The automated suite (140 tests: 104 from the starter, 36 for FeedBoard) passes on MariaDB; on SQLite the two process-race tests and the full browser install are skipped. CI repeats the suite on PHP 8.3 with MySQL 8.4 and PHP 8.4 with MariaDB 10.11.
+Environment: FeedBoard from starter 0.1.0 (eb6c821), Laravel 13.48.0, PHP 8.3.6, MariaDB 10.11.14 and SQLite. The automated suite (138 tests: 104 from the starter, 34 for FeedBoard) passes on MariaDB; on SQLite 135 pass and 3 are skipped (the two process-race tests and the full browser install). CI repeats the suite on PHP 8.3 with MySQL 8.4 and PHP 8.4 with MariaDB 10.11.
 
 | Case | Result | Evidence |
 | --- | --- | --- |
@@ -17,11 +17,13 @@ Environment: FeedBoard from starter 0.1.0 (eb6c821), Laravel 13.48.0, PHP 8.3.6,
 
 Demo script: `DemoSeeder` plays it through the application's own actions (request filed, approved, duplicate linked, voted on by another account, moved across the roadmap, release published). It ran twice on MariaDB without creating duplicates, and the public board, request, roadmap, changelog and release pages returned 200 over HTTP while the pending request returned 404.
 
+Fresh install from the release ZIP (`scripts/build-release.sh 0.1.0`, built from commit 1d8be47): extracted into an empty folder and served with PHP's built-in server on an empty MariaDB database. `/install` returned 403 before the setup secret existed; after unlocking, the browser installer (driven with curl) installed the owner and redirected to sign-in; `/install` then returned 404 and the secret file was gone. With the demo data, the public board, roadmap and release pages returned 200, the pending request 404, `/.env` and `/composer.json` 404, and the owner signed in and opened Boards, Moderation (showing the pending request) and Releases. Not yet repeated on a real shared-hosting account.
+
 ### Shared cases for FeedBoard
 
 | Case | Result | Evidence |
 | --- | --- | --- |
-| S-T01 Installer | Pass | Starter's `InstallerTest` passes unchanged (full install on MariaDB). Release ZIP: see the fresh-host run below. |
+| S-T01 Installer | Pass | Starter's `InstallerTest` passes unchanged (full install on MariaDB). Release ZIP: see the fresh-install run below. |
 | S-T02 Cross-workspace replay | Pass | Starter's `WorkspaceIsolationTest` plus `ModerationTest::test_managers_cannot_reach_another_workspaces_requests`: viewing or changing another workspace's requests, comments or boards returns 404, publishing to its board is refused, and no status event or change is written. |
 | S-T03 Removed member with an open screen | Pass | Starter's `MembershipTest`. FeedBoard's manager screens are plain forms that re-check the membership and role on every request; exports run synchronously. |
 | S-T04 Hidden fields | Pass | `BoardSetupTest`: `workspace_id` and `public_version` on boards, and `moderation`, `status` and `board_id` on submissions are ignored; `VoteAndCommentTest` shows `moderation` and `by_team` cannot be set by a commenter. Starter's `PrivilegeEscalationTest` passes. |
