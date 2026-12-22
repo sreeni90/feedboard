@@ -4,7 +4,7 @@ Results of FeedBoard's own cases (A04-T01 to A04-T06) and the shared release cas
 
 ## FeedBoard run of 22 December 2026 (0.1.0, pre-release)
 
-Environment: FeedBoard from starter 0.1.0 (eb6c821), Laravel 13.48.0, PHP 8.3.6, MariaDB 10.11.14 and SQLite. The automated suite (138 tests: 104 from the starter, 34 for FeedBoard) passes on MariaDB; on SQLite 135 pass and 3 are skipped (the two process-race tests and the full browser install). CI repeats the suite on PHP 8.3 with MySQL 8.4 and PHP 8.4 with MariaDB 10.11.
+Environment: FeedBoard from starter 0.1.0 (eb6c821), Laravel 13.48.0, PHP 8.3.6, MariaDB 10.11.14 and SQLite. The automated suite (138 tests: 104 from the starter, 34 for FeedBoard) passes on MariaDB; on SQLite 135 pass and 3 are skipped (the two process-race tests and the full browser install). CI run 50994472497 on commit 7a84885 passed all 138 tests, the race tests included, on PHP 8.3 with MySQL 8.4 and on PHP 8.4 with MariaDB 10.11, along with the code style check and the command-line install.
 
 | Case | Result | Evidence |
 | --- | --- | --- |
