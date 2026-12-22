@@ -1,0 +1,141 @@
+{
+    "login": {
+        "emailField": "#field-email",
+        "email": "owner@example.org",
+        "password": "Browser-Check-Pass-9"
+    },
+    "guestPaths": [
+        "/",
+        "/login",
+        "/forgot-password",
+        "/b/feedback"
+    ],
+    "startPaths": [
+        "/dashboard",
+        "/w/{ws}/boards",
+        "/w/{ws}/moderation",
+        "/w/{ws}/posts",
+        "/w/{ws}/releases",
+        "/profile",
+        "/workspaces/create",
+        "/operator",
+        "/b/feedback"
+    ],
+    "exclude": [
+        "^/logout",
+        "/export",
+        "/download",
+        "\\.(png|svg|csv|zip|json|xml|txt)$",
+        "^/email/verify",
+        "^/reset-password",
+        "/files/\\d+$"
+    ],
+    "maxPages": 40,
+    "errorForms": [
+        {
+            "name": "sign in with a wrong password",
+            "path": "/login",
+            "fields": {
+                "#field-email": "owner@example.org",
+                "#field-password": "Not-The-Password-1"
+            }
+        },
+        {
+            "name": "reset with an invalid email",
+            "path": "/forgot-password",
+            "removeRequired": true,
+            "fields": {
+                "#field-email": "not-an-email"
+            }
+        },
+        {
+            "name": "profile with an empty name",
+            "path": "/profile",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-name": ""
+            }
+        },
+        {
+            "name": "new password too short",
+            "path": "/profile",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#pw-current": "Not-The-Password-1",
+                "#field-password": "short",
+                "#field-password_confirmation": "other"
+            }
+        },
+        {
+            "name": "workspace name over 120 characters",
+            "path": "/workspaces/create",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-name": "A workspace name that keeps going well past the limit so the error message has to wrap neatly inside a narrow phone screen without any sideways scrolling"
+            }
+        },
+        {
+            "name": "request with an empty title and description",
+            "path": "/b/feedback",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-title": "",
+                "#field-body": ""
+            }
+        }
+    ],
+    "keyScreens": [
+        {
+            "name": "public-board",
+            "match": "^/b/feedback$",
+            "label": "Public board"
+        },
+        {
+            "name": "roadmap",
+            "match": "^/b/feedback/roadmap$",
+            "label": "Roadmap"
+        },
+        {
+            "name": "changelog",
+            "match": "^/b/feedback/changelog$",
+            "label": "Changelog"
+        },
+        {
+            "name": "request",
+            "match": "^/b/feedback/posts/1$",
+            "label": "A request with votes and a comment"
+        },
+        {
+            "name": "new-request-error",
+            "match": "^/b/feedback-error$",
+            "label": "New request with errors"
+        },
+        {
+            "name": "moderation",
+            "match": "^/w/[^/]+/moderation$",
+            "label": "Moderation queue"
+        },
+        {
+            "name": "requests",
+            "match": "^/w/[^/]+/posts$",
+            "label": "Requests (manager view)"
+        },
+        {
+            "name": "releases",
+            "match": "^/w/[^/]+/releases$",
+            "label": "Releases"
+        },
+        {
+            "name": "installation",
+            "match": "^/operator$",
+            "label": "Installation (operator)"
+        }
+    ],
+    "guestCrawl": [
+        "^/b/"
+    ]
+}
