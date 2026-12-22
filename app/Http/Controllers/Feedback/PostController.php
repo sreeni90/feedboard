@@ -43,7 +43,7 @@ class PostController extends Controller
             'body' => ['required', 'string', 'max:5000'],
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->where('board_id', $board->id)],
             'submission_key' => ['nullable', 'uuid'],
-        ]);
+        ], [], ['body' => 'description']);
 
         $submit->handle($request->user(), $board, $data, $data['submission_key'] ?? null);
 

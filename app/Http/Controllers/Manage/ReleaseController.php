@@ -45,7 +45,7 @@ class ReleaseController extends Controller
             'published_on' => ['nullable', 'date_format:Y-m-d'],
             'post_ids' => ['required', 'array', 'min:1', 'max:100'],
             'post_ids.*' => ['integer'],
-        ], ['post_ids.required' => 'Select at least one shipped request.']);
+        ], ['post_ids.required' => 'Select at least one shipped request.'], ['body' => 'summary']);
 
         $board = Board::query()->findOrFail($data['board_id']);
         $changelog = $publish->handle($request->user(), $board, $data, $data['post_ids']);

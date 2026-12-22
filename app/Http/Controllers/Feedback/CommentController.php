@@ -17,7 +17,7 @@ class CommentController extends Controller
         $data = $request->validate([
             'body' => ['required', 'string', 'max:3000'],
             'submission_key' => ['nullable', 'uuid'],
-        ]);
+        ], [], ['body' => 'comment']);
 
         $comment = $add->handle($request->user(), $post, $data['body'], $data['submission_key'] ?? null);
 

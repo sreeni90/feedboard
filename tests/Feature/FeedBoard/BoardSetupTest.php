@@ -133,4 +133,13 @@ class BoardSetupTest extends TestCase
 
         $this->assertSame(1, Post::query()->count());
     }
+
+    public function test_an_empty_description_names_the_field_people_see(): void
+    {
+        $board = Board::factory()->create();
+
+        $this->actingAs(User::factory()->create())->from(route('boards.show', $board->slug))
+            ->post(route('posts.store', $board->slug), ['title' => 'Dark mode please', 'body' => ''])
+            ->assertSessionHasErrors(['body' => 'The description field is required.']);
+    }
 }
