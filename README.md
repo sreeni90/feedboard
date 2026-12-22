@@ -46,6 +46,16 @@ Fresh installs are invite-only. To let customers create their own accounts, the 
 
 On an installed copy, `php artisan db:seed --class=DemoSeeder` plays the handbook's demo script: two customers file requests, the first workspace's owner approves them and links a duplicate, a customer votes, the request moves across the roadmap and a release is published. It creates a public board at `/b/feedback` and two demo customer accounts with random passwords. Use it on a development copy only.
 
+## Screenshots
+
+At 360 px, from the keyboard-only browser pass (more, and 1280 px versions, in [docs/screenshots](docs/screenshots/README.md)):
+
+<p>
+<img src="docs/screenshots/public-board-360.png" alt="Public board at 360 px with a long request title" width="200">
+<img src="docs/screenshots/roadmap-360.png" alt="Roadmap at 360 px" width="200">
+<img src="docs/screenshots/moderation-360.png" alt="Moderation queue at 360 px" width="200">
+</p>
+
 ## Requirements
 
 | Component | Supported targets |

@@ -10,3 +10,7 @@
 - Dated release notes that link shipped requests; public caches refresh on every visible change.
 - Team replies from workspace managers, and a seven-day response metric on the Boards screen.
 - `DemoSeeder` that plays the handbook demo script.
+- Browser pass for check S-T08 in GitHub Actions: headless Chrome at 360 px with long names, keyboard only, plus screenshots at 360 px and 1280 px.
+- Fixed: a field with help text kept only its error message for screen readers; it now announces both.
+- Fixed: a wrong current password in the change-password form also showed beside the profile form's password field; each form now keeps its own errors.
+- Fixed: errors for a request description, a comment and a release summary said "the body field"; they now name the field people see.
