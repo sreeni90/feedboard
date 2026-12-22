@@ -54,3 +54,14 @@ Registration never grants a membership. Invitations are accepted once, by POST, 
 3. Put routes inside the `w/{ws}` group and load records through the workspace.
 4. Add feature tests for the happy path, a role that is refused (403) and a cross-workspace replay (404).
 5. Add new tables to the isolation test and check that `starter:backup` picks them up (it backs up every table that is not a framework table).
+
+## FeedBoard
+
+Product code lives next to the starter code, in its own namespaces:
+
+- `app/Actions/Feedback`: every state change (submit, vote, comment, moderate, change status, mark duplicate, publish release). Controllers validate and call these; tests call them too.
+- `app/Http/Controllers/Feedback`: public pages. Records are resolved through `App\Support\PublicBoards`, which only returns approved posts on enabled boards, so anything else is a 404.
+- `app/Http/Controllers/Manage`: manager screens under `/w/{ws}`. Every query is scoped to the current workspace's boards, and the `manageFeedback` ability requires the manager role.
+- Tables: `boards`, `categories`, `posts`, `votes`, `comments`, `status_events`, `changelogs`, `changelog_post` (one migration).
+
+Moderation (pending, approved, hidden) and delivery status (open, planned, in progress, shipped, declined) are separate fields with their own rules in `App\Enums\Moderation` and `App\Enums\PostStatus`. Duplicate edits lock the board row, so two concurrent edits cannot close a cycle together. `boards.public_version` keys the roadmap and changelog caches and is bumped by every action that changes what visitors see.

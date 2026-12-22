@@ -1,23 +1,50 @@
 # FeedBoard
 
-Built on the shared Laravel SaaS Starter 0.1.0. Replace this README with the product's own purpose, screenshot and demo before the first release.
+Self-hosted product feedback for small teams. Customers post feature requests and vote on them, a maintainer moderates and ranks them by unique votes, and everyone can follow the decision on a public roadmap and changelog without joining the internal team.
 
-A shared, self-hosted starting point for small Laravel SaaS applications. It provides accounts, workspaces with roles, invitations, private file uploads, an email outbox, a browser installer and portable backups, and it runs on ordinary shared hosting.
+FeedBoard is one of ten small open-source Laravel applications built on the shared [Laravel SaaS Starter](https://github.com/sreeni90/laravel-saas-starter) (starter 0.1.0, see `STARTER_VERSION` and `.starter-origin`). It runs on ordinary shared hosting: PHP, MySQL or MariaDB, and optionally cron. No Redis, queue worker or Docker.
 
-Ten independent applications are planned on top of it (LinkBio, ShortLink, FormKit, FeedBoard, DocSpace, TaskFlow, ClientDesk, InvoiceKit, SupportDesk and BookSlot). Each is generated from this starter as its own repository.
+Status: **0.1.0, not yet released.** The release checks still to do are listed in [docs/CHECKS.md](docs/CHECKS.md).
 
-Status: **0.1.0, not yet released.** Names and the support matrix are provisional until the release checks pass on real hosts.
+## How it works
 
-## What you get
+| Who | What they can do |
+| --- | --- |
+| Visitors | Browse approved requests on enabled boards, search, sort by newest or most votes, follow the roadmap and changelog. |
+| Verified accounts | Post a request (it waits for review), vote once per request, comment (comments wait for review too). |
+| Managers and the owner of a workspace | Create boards and categories, approve or hide requests and comments with a reason, link duplicates, move requests through Open, Planned, In progress and Shipped (or decline and reopen with a public explanation), and publish dated release notes that link shipped requests. Team replies are published at once and marked as the team's. |
 
-- **Accounts:** registration modes (open, invite-only, closed), email verification, throttled sign-in, password reset and password confirmation.
-- **Workspaces:** members, managers and an owner; invitations accepted once with the matching verified address; removal that takes effect on the next click; ownership transfer and deletion behind password confirmation.
-- **Isolation:** every workspace route and Livewire action re-checks the active membership; records from other workspaces return 404.
-- **Private files:** content-checked uploads stored under random names outside the web root, downloaded only through a policy check.
-- **Email outbox:** saved work never depends on email. Failed emails stay visible and are retried by cron or by hand.
-- **Installer:** a browser installer gated by a one-time secret file, with read-only server checks, a resumable journal and a permanent close.
-- **Backups:** `starter:backup` and `starter:restore` produce and verify portable, optionally encrypted ZIPs without `mysqldump`.
-- **Interface:** Blade, Livewire and Tailwind; mobile menu, dark theme, keyboard-friendly forms with labelled fields.
+A typical visit: five customers ask for dark mode. The maintainer approves one request, links the others to it as duplicates (their votes stay where they were cast), moves it to Planned and later Shipped, and publishes a release entry that links back to the original discussion.
+
+### Guarantees
+
+- **Only approved content is public.** Pending and hidden requests never appear in search results, counts, the roadmap or release links, even to their own author. Their pages return 404, and so does commenting or voting on them.
+- **One vote per account.** A unique key decides, so retries and simultaneous requests settle on one vote. Totals always count current rows.
+- **Audit trail.** Every moderation, status and duplicate change records the actor, old and new value, the explanation and the time. Status explanations are public; moderation reasons stay internal.
+- **No duplicate cycles.** A request cannot be a duplicate of itself, of a request on another board, or of a request that already points back to it, however long the chain.
+- **Fresh public pages.** The roadmap and changelog are cached per board version, and every visible change starts a new version, so hiding a request removes it from the next public view.
+- **Releases only link shipped work.** Publishing names any selected request that is not shipped, not public or not on the board, and publishes nothing.
+- **Repeated form submissions** (double clicks, retried requests) create one request or one comment.
+
+### Screens and routes
+
+| Screen | Path |
+| --- | --- |
+| Public boards | `/` |
+| Board: search, sort, category, post a request | `/b/{board}` |
+| Request detail: votes, team updates, approved comments | `/b/{board}/posts/{id}` |
+| Roadmap and changelog | `/b/{board}/roadmap`, `/b/{board}/changelog` |
+| Boards, Moderation, Requests, Releases (managers) | `/w/{workspace}/boards`, `/moderation`, `/posts`, `/releases` |
+
+Voting is `PUT` and `DELETE /posts/{id}/vote` (JSON or HTML), comments are `POST /posts/{id}/comments`, moderation and status changes are `PATCH /w/{workspace}/posts/{id}`, and releases are `POST /w/{workspace}/releases`.
+
+### Opening the board to customers
+
+Fresh installs are invite-only. To let customers create their own accounts, the operator sends a test email and then sets registration to Open on the Installation page (`/operator`). New accounts get no workspace membership: they can post, vote and comment, and nothing else.
+
+### Try the demo
+
+On an installed copy, `php artisan db:seed --class=DemoSeeder` plays the handbook's demo script: two customers file requests, the first workspace's owner approves them and links a duplicate, a customer votes, the request moves across the roadmap and a release is published. It creates a public board at `/b/feedback` and two demo customer accounts with random passwords. Use it on a development copy only.
 
 ## Requirements
 
@@ -28,7 +55,7 @@ Status: **0.1.0, not yet released.** Names and the support matrix are provisiona
 | Database | MySQL 8.4 or MariaDB 10.11, InnoDB, utf8mb4 |
 | Services | SMTP recommended, cron optional. No Redis, queue worker, daemon or Docker. |
 
-Tested in development on PHP 8.3 with MariaDB 10.11, MySQL 8.0 and SQLite. MySQL 8.4 and PHP 8.4 are covered by CI. See [docs/CHECKS.md](docs/CHECKS.md).
+Tested in development on PHP 8.3 with MariaDB 10.11 and SQLite. MySQL 8.4 and PHP 8.4 are covered by CI. See [docs/CHECKS.md](docs/CHECKS.md).
 
 ## Quick start for developers
 
@@ -38,6 +65,7 @@ cp .env.example .env && php artisan key:generate
 # set DB_* in .env
 php artisan migrate
 php artisan starter:install
+php artisan db:seed --class=DemoSeeder   # optional sample board
 php artisan serve
 php artisan test
 ```
@@ -48,7 +76,7 @@ php artisan test
 - [Hosting](docs/HOSTING.md): host checklist, cron, troubleshooting
 - [Upgrade](docs/UPGRADE.md) and [Backup and recovery](docs/RECOVERY.md)
 - [Architecture](docs/ARCHITECTURE.md) and [Generating an application](docs/GENERATING-AN-APP.md)
-- [Shared checks](docs/CHECKS.md) and the [release checklist](docs/release-checklist.md)
+- [Checks](docs/CHECKS.md) (FeedBoard cases and the shared cases) and the [release checklist](docs/release-checklist.md)
 - [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md), [Changelog](CHANGELOG.md)
 
 ## License
