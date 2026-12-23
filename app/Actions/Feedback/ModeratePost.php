@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\StatusEvent;
 use App\Models\User;
 use App\Support\ActivityLogger;
+use App\Support\Subscriptions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -45,6 +46,11 @@ class ModeratePost
             ]);
 
             ActivityLogger::record($fresh->board->workspace, $actor, 'post.'.$to->value, $fresh, ['kind' => 'moderation']);
+
+            // A new request is news for the board's followers the first time it is published.
+            if ($from === Moderation::Pending && $to === Moderation::Approved) {
+                Subscriptions::postApproved($fresh, $actor);
+            }
             $post->setRawAttributes($fresh->getAttributes(), true);
         });
 

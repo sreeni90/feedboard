@@ -4,13 +4,22 @@ namespace App\Support;
 
 use App\Models\Board;
 use App\Models\Post;
+use App\Models\User;
 
-/** Resolves public records. Anything a visitor may not see is a 404. */
+/**
+ * Resolves records for the public pages. Anything this person may not see is a 404,
+ * so a private board's address, titles and counts stay unknown to outsiders.
+ */
 class PublicBoards
 {
-    public static function board(string $slug): Board
+    public static function board(string $slug, ?User $user): Board
     {
-        return Board::query()->enabled()->where('slug', $slug)->firstOrFail();
+        $board = Board::query()->enabled()->where('slug', $slug)->first();
+
+        abort_unless($board && BoardAccess::canView($user, $board), 404);
+        request()->attributes->set('feedboard.board', $board);
+
+        return $board;
     }
 
     public static function post(Board $board, string|int $id): Post
@@ -18,9 +27,14 @@ class PublicBoards
         return $board->posts()->public()->whereKey((int) $id)->firstOrFail();
     }
 
-    /** For routes that name only the post: its board must be enabled and the post approved. */
-    public static function anyPost(string|int $id): Post
+    /** For routes that name only the post: its board must be readable by this person and the post approved. */
+    public static function anyPost(string|int $id, ?User $user): Post
     {
-        return Post::query()->public()->with('board')->whereKey((int) $id)->firstOrFail();
+        $post = Post::query()->public()->with('board')->whereKey((int) $id)->first();
+
+        abort_unless($post && BoardAccess::canView($user, $post->board), 404);
+        request()->attributes->set('feedboard.board', $post->board);
+
+        return $post;
     }
 }

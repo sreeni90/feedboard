@@ -56,7 +56,7 @@ class PostController extends Controller
     public function show(CurrentWorkspace $current, string $post): View
     {
         $this->authorize('manageFeedback', $current->workspace);
-        $post = $this->find($current, $post)->load(['board', 'author:id,name,email', 'category', 'canonical', 'statusEvents.actor:id,name']);
+        $post = $this->find($current, $post)->load(['board.githubConnection', 'author:id,name,email', 'category', 'canonical', 'statusEvents.actor:id,name', 'githubLink']);
 
         return view('manage.posts.show', [
             'workspace' => $current->workspace,
@@ -65,6 +65,7 @@ class PostController extends Controller
             'comments' => $post->comments()->with('author:id,name')->orderBy('id')->get(),
             'candidates' => $post->board->posts()->whereKeyNot($post->id)->orderByDesc('id')->limit(200)->get(['id', 'title', 'moderation']),
             'duplicates' => Post::query()->where('duplicate_of', $post->id)->get(['id', 'title']),
+            'followers' => $post->subscriptions()->active()->count(),
         ]);
     }
 

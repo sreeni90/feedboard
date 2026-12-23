@@ -13,7 +13,7 @@ class CommentController extends Controller
     /** Hidden, pending or disabled-board posts are 404 and nothing is stored. */
     public function store(Request $request, string $post, AddComment $add): RedirectResponse
     {
-        $post = PublicBoards::anyPost($post);
+        $post = PublicBoards::anyPost($post, $request->user());
         $data = $request->validate([
             'body' => ['required', 'string', 'max:3000'],
             'submission_key' => ['nullable', 'uuid'],

@@ -27,6 +27,11 @@ class BoardFactory extends Factory
         ];
     }
 
+    public function private(): static
+    {
+        return $this->state(['visibility' => Board::PRIVATE]);
+    }
+
     public function disabled(): static
     {
         return $this->state(['enabled' => false]);

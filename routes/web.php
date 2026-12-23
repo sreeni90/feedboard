@@ -9,15 +9,20 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
+use App\Http\Controllers\Feedback\BoardAccessController;
 use App\Http\Controllers\Feedback\BoardController as PublicBoardController;
 use App\Http\Controllers\Feedback\ChangelogController;
 use App\Http\Controllers\Feedback\CommentController as PublicCommentController;
 use App\Http\Controllers\Feedback\PostController as PublicPostController;
+use App\Http\Controllers\Feedback\SubscriptionController;
 use App\Http\Controllers\Feedback\VoteController;
+use App\Http\Controllers\GitHubWebhookController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\Manage\BoardController as ManageBoardController;
 use App\Http\Controllers\Manage\CommentController as ManageCommentController;
+use App\Http\Controllers\Manage\GitHubConnectionController;
+use App\Http\Controllers\Manage\GitHubLinkController;
 use App\Http\Controllers\Manage\PostController as ManagePostController;
 use App\Http\Controllers\Manage\ReleaseController;
 use App\Http\Controllers\MembersController;
@@ -39,7 +44,22 @@ Route::prefix('b/{board}')->group(function () {
     Route::get('/changelog/{changelog}', [ChangelogController::class, 'show'])->name('boards.release');
     Route::get('/posts/{post}', [PublicPostController::class, 'show'])->whereNumber('post')->name('posts.show');
     Route::post('/posts', [PublicPostController::class, 'store'])->middleware(['auth', 'verified', 'throttle:feedback'])->name('posts.store');
+    Route::post('/subscriptions', [SubscriptionController::class, 'store'])->middleware('throttle:subscribe')->name('subscriptions.store');
+    Route::delete('/subscriptions', [SubscriptionController::class, 'destroy'])->middleware(['auth', 'throttle:feedback'])->name('subscriptions.destroy');
 });
+
+// Email updates: double opt-in and one-click unsubscribe. The token in the address is the proof.
+Route::middleware('throttle:tokens')->group(function () {
+    Route::get('/subscriptions/confirm/{token}', [SubscriptionController::class, 'confirmShow'])->name('subscriptions.confirm.show');
+    Route::post('/subscriptions/confirm/{token}', [SubscriptionController::class, 'confirm'])->name('subscriptions.confirm');
+    Route::get('/unsubscribe/{token}', [SubscriptionController::class, 'unsubscribeShow'])->name('unsubscribe.show');
+    Route::post('/unsubscribe/{token}', [SubscriptionController::class, 'unsubscribe'])->name('unsubscribe.store');
+    Route::post('/unsubscribe/{token}/all', [SubscriptionController::class, 'unsubscribeEverywhere'])->name('unsubscribe.everywhere');
+    Route::get('/board-access/{token}', [BoardAccessController::class, 'show'])->name('board-access.show');
+});
+
+// GitHub calls this for issue and comment events. Every delivery must carry a valid signature.
+Route::post('/github/webhook/{key}', GitHubWebhookController::class)->where('key', '[A-Za-z0-9]{32}')->middleware('throttle:github-webhook')->name('github.webhook');
 
 Route::middleware(['auth', 'verified', 'throttle:feedback'])->group(function () {
     Route::put('/posts/{post}/vote', [VoteController::class, 'update'])->whereNumber('post')->name('votes.update');
@@ -125,6 +145,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/boards/{board}', [ManageBoardController::class, 'update'])->whereNumber('board')->name('manage.boards.update');
         Route::post('/boards/{board}/categories', [ManageBoardController::class, 'storeCategory'])->whereNumber('board')->name('manage.categories.store');
         Route::delete('/boards/{board}/categories/{category}', [ManageBoardController::class, 'destroyCategory'])->whereNumber(['board', 'category'])->name('manage.categories.destroy');
+        Route::post('/boards/{board}/viewers', [ManageBoardController::class, 'storeViewers'])->whereNumber('board')->name('manage.viewers.store');
+        Route::delete('/boards/{board}/viewers/{viewer}', [ManageBoardController::class, 'destroyViewer'])->whereNumber(['board', 'viewer'])->name('manage.viewers.destroy');
+        Route::put('/boards/{board}/github', [GitHubConnectionController::class, 'update'])->whereNumber('board')->name('manage.github.update');
+        Route::post('/boards/{board}/github/secret', [GitHubConnectionController::class, 'secret'])->whereNumber('board')->name('manage.github.secret');
+        Route::delete('/boards/{board}/github', [GitHubConnectionController::class, 'destroy'])->whereNumber('board')->name('manage.github.destroy');
+        Route::post('/posts/{post}/github', [GitHubLinkController::class, 'store'])->whereNumber('post')->name('manage.github.link');
+        Route::delete('/posts/{post}/github', [GitHubLinkController::class, 'destroy'])->whereNumber('post')->name('manage.github.unlink');
         Route::get('/moderation', [ManagePostController::class, 'queue'])->name('manage.moderation');
         Route::get('/posts', [ManagePostController::class, 'index'])->name('manage.posts.index');
         Route::get('/posts/{post}', [ManagePostController::class, 'show'])->whereNumber('post')->name('manage.posts.show');

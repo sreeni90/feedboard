@@ -70,6 +70,8 @@
         @endif
     </section>
 
+    @include('feedback.partials.follow', ['board' => $board, 'post' => null, 'following' => $following])
+
     <section aria-labelledby="new-heading" class="card">
         <h2 id="new-heading" class="mb-3 text-lg font-semibold">Post a request</h2>
         @auth
@@ -96,6 +98,11 @@
                             @error('category_id')<p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                         </div>
                     @endif
+                    <div class="mb-4 flex items-center gap-2">
+                        <input type="hidden" name="follow" value="0">
+                        <input id="field-follow" name="follow" type="checkbox" value="1" class="h-5 w-5" @checked(old('follow', true))>
+                        <label for="field-follow" class="text-sm">Email me at {{ auth()->user()->email }} when this request is answered or changes status</label>
+                    </div>
                     <button class="btn-primary">Submit for review</button>
                 </form>
             @else

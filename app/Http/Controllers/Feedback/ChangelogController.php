@@ -11,7 +11,7 @@ class ChangelogController extends Controller
 {
     public function index(string $board): View
     {
-        $board = PublicBoards::board($board);
+        $board = PublicBoards::board($board, request()->user());
 
         return view('feedback.changelog', [
             'board' => $board,
@@ -21,7 +21,7 @@ class ChangelogController extends Controller
 
     public function show(string $board, string $changelog): View
     {
-        $board = PublicBoards::board($board);
+        $board = PublicBoards::board($board, request()->user());
         $entry = collect(Cache::remember($board->cacheKey('changelog'), now()->addHour(), fn () => $this->entries($board)))
             ->firstWhere('slug', $changelog);
         abort_unless($entry, 404);

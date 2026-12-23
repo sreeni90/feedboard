@@ -6,7 +6,10 @@ use App\Enums\Moderation;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
+use App\Support\GitHub\IssueSync;
+use App\Support\Subscriptions;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 
 class AddComment
 {
@@ -23,13 +26,22 @@ class AddComment
         $byTeam = $author->can('manageFeedback', $post->board->workspace);
 
         try {
-            return $post->comments()->create([
-                'author_id' => $author->getKey(),
-                'body' => $body,
-                'moderation' => $byTeam ? Moderation::Approved : Moderation::Pending,
-                'by_team' => $byTeam,
-                'submission_key' => $key,
-            ]);
+            return DB::transaction(function () use ($post, $author, $body, $byTeam, $key) {
+                $comment = $post->comments()->create([
+                    'author_id' => $author->getKey(),
+                    'body' => $body,
+                    'moderation' => $byTeam ? Moderation::Approved : Moderation::Pending,
+                    'by_team' => $byTeam,
+                    'submission_key' => $key,
+                ]);
+
+                if ($byTeam) {
+                    Subscriptions::commentPublished($comment, $post, $author);
+                    IssueSync::commentPublished($comment);
+                }
+
+                return $comment;
+            });
         } catch (UniqueConstraintViolationException $e) {
             return $this->existing($author, (string) $key) ?? throw $e;
         }

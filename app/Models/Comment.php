@@ -15,7 +15,7 @@ class Comment extends Model
 
     protected function casts(): array
     {
-        return ['moderation' => Moderation::class, 'by_team' => 'boolean'];
+        return ['moderation' => Moderation::class, 'by_team' => 'boolean', 'github_comment_id' => 'integer'];
     }
 
     public function post(): BelongsTo
@@ -26,5 +26,20 @@ class Comment extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function fromGitHub(): bool
+    {
+        return $this->source === 'github';
+    }
+
+    /** The name shown with the comment. */
+    public function authorName(): string
+    {
+        if ($this->fromGitHub()) {
+            return '@'.($this->github_author ?: 'unknown').' on GitHub';
+        }
+
+        return $this->author?->name ?? 'Former user';
     }
 }

@@ -7,6 +7,7 @@
                     <span>· {{ $post->moderation->label() }}</span>
                     <x-status-badge :status="$post->status" />
                     <span>· {{ trans_choice(':count vote|:count votes', $votes) }}</span>
+                    <span>· {{ trans_choice(':count follower|:count followers', $followers) }}</span>
                     <span>· {{ $post->author?->name ?? 'Former user' }}</span>
                 </p>
                 @if ($post->hidden_reason)
@@ -22,7 +23,7 @@
                 <h2 id="comments-heading" class="mb-3 text-lg font-semibold">Comments</h2>
                 @forelse ($comments as $comment)
                     <div class="border-b border-zinc-200 py-3 last:border-0 dark:border-zinc-700">
-                        <p class="text-sm font-semibold">{{ $comment->author?->name ?? 'Former user' }} <span class="font-normal text-zinc-600 dark:text-zinc-400">· {{ $comment->moderation->label() }}@if ($comment->by_team) · Team @endif</span></p>
+                        <p class="text-sm font-semibold">{{ $comment->authorName() }} <span class="font-normal text-zinc-600 dark:text-zinc-400">· {{ $comment->moderation->label() }}@if ($comment->by_team) · Team @endif</span></p>
                         <p class="mt-1 whitespace-pre-line break-words">{{ $comment->body }}</p>
                         @include('manage.partials.comment-actions', ['comment' => $comment, 'return' => 'post'])
                     </div>
@@ -92,6 +93,8 @@
                 @error('status')<p role="alert" class="mt-2 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
                 @error('explanation')<p role="alert" class="mt-2 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
             </section>
+
+            @include('manage.posts.github')
 
             <section class="card" aria-labelledby="duplicate-heading" id="duplicate">
                 <h2 id="duplicate-heading" class="mb-3 text-lg font-semibold">Duplicate</h2>

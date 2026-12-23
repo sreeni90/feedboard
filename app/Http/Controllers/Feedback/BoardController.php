@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Feedback;
 
 use App\Enums\PostStatus;
 use App\Http\Controllers\Controller;
-use App\Models\Board;
 use App\Models\Post;
+use App\Models\Subscription;
+use App\Models\User;
 use App\Models\Vote;
+use App\Support\BoardAccess;
 use App\Support\PublicBoards;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -15,17 +17,18 @@ use Illuminate\View\View;
 
 class BoardController extends Controller
 {
-    public function index(): View
+    /** Public boards, plus the private boards this person may read. */
+    public function index(Request $request): View
     {
         return view('feedback.boards', [
-            'boards' => Board::query()->enabled()->withCount(['posts' => fn ($q) => $q->public()])->orderBy('title')->get(),
+            'boards' => BoardAccess::visibleBoardsQuery($request->user())->withCount(['posts' => fn ($q) => $q->public()])->orderBy('title')->get(),
         ]);
     }
 
     /** Search and sort approved requests only. */
     public function show(Request $request, string $board): View
     {
-        $board = PublicBoards::board($board);
+        $board = PublicBoards::board($board, request()->user());
         $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'sort' => ['nullable', 'in:newest,votes'],
@@ -64,13 +67,15 @@ class BoardController extends Controller
             'categories' => $board->categories,
             'total' => $board->posts()->public()->count(),
             'submissionKey' => (string) Str::uuid(),
+            'following' => $request->user() !== null && Subscription::query()->active()
+                ->where('target', Subscription::targetFor($board, null))->where('email', User::normalizeEmail($request->user()->email))->exists(),
         ]);
     }
 
     /** Cached per board and public version; any public change starts a new version. */
     public function roadmap(string $board): View
     {
-        $board = PublicBoards::board($board);
+        $board = PublicBoards::board($board, request()->user());
 
         $columns = Cache::remember($board->cacheKey('roadmap'), now()->addHour(), function () use ($board) {
             $posts = $board->posts()->public()

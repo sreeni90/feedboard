@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Board extends Model
@@ -16,8 +17,14 @@ class Board extends Model
     /** Slugs that would collide with fixed paths under /b. */
     public const RESERVED_SLUGS = ['new', 'search'];
 
+    public const PUBLIC = 'public';
+
+    public const PRIVATE = 'private';
+
     // workspace_id and public_version are set by the application, never from a request.
-    protected $fillable = ['slug', 'title', 'description', 'enabled'];
+    protected $fillable = ['slug', 'title', 'description', 'enabled', 'visibility'];
+
+    protected $attributes = ['visibility' => self::PUBLIC];
 
     protected function casts(): array
     {
@@ -47,6 +54,26 @@ class Board extends Model
     public function changelogs(): HasMany
     {
         return $this->hasMany(Changelog::class);
+    }
+
+    public function viewers(): HasMany
+    {
+        return $this->hasMany(BoardViewer::class)->orderBy('email');
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function githubConnection(): HasOne
+    {
+        return $this->hasOne(GitHubConnection::class);
+    }
+
+    public function isPrivate(): bool
+    {
+        return $this->visibility === self::PRIVATE;
     }
 
     public function scopeEnabled(Builder $query): Builder

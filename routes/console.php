@@ -1,8 +1,12 @@
 <?php
 
+use App\Models\GitHubEvent;
+use App\Models\GitHubOutboxItem;
 use App\Models\Invitation;
+use App\Support\GitHub\IssueSync;
 use App\Support\Outbox;
 use App\Support\Scheduler;
+use App\Support\Subscriptions;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -28,3 +32,19 @@ Artisan::command('invitations:purge {--days=30}', function () {
 Schedule::command('starter:heartbeat')->everyMinute();
 Schedule::command('deliveries:retry')->everyMinute()->withoutOverlapping(10);
 Schedule::command('invitations:purge')->daily();
+
+Artisan::command('github:sync {--limit=25}', function () {
+    $count = IssueSync::retryDue((int) $this->option('limit'));
+    $this->info("Tried {$count} GitHub changes.");
+})->purpose('Send status changes and comments that are waiting for GitHub');
+
+Artisan::command('feedboard:prune', function () {
+    $pending = Subscriptions::purgePending();
+    $events = GitHubEvent::query()->where('created_at', '<', now()->subDays(30))->delete();
+    $outbox = GitHubOutboxItem::query()->whereIn('state', [GitHubOutboxItem::DONE, GitHubOutboxItem::CANCELLED, GitHubOutboxItem::FAILED])
+        ->where('updated_at', '<', now()->subDays(30))->delete();
+    $this->info("Removed {$pending} unconfirmed subscriptions, {$events} webhook records and {$outbox} finished GitHub changes.");
+})->purpose('Remove unconfirmed subscriptions and old GitHub sync records');
+
+Schedule::command('github:sync')->everyMinute()->withoutOverlapping(10);
+Schedule::command('feedboard:prune')->daily();

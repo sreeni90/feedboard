@@ -5,6 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    @if ($board?->isPrivate())
+        <meta name="robots" content="noindex, nofollow">
+    @endif
     <title>{{ $title ? $title.' · ' : '' }}{{ $board ? $board->title.' · ' : '' }}{{ config('app.name') }}</title>
     <x-theme-script />
     <x-assets />
@@ -28,6 +31,9 @@
         </div>
         @if ($board)
             <div class="mx-auto max-w-4xl px-4 pb-3">
+                @if ($board->isPrivate())
+                    <p class="mb-2 text-sm text-zinc-600 dark:text-zinc-400">Private board: only the team and invited people can see it.</p>
+                @endif
                 <nav aria-label="Board" class="flex flex-wrap gap-1 text-sm">
                     @foreach ([['Requests', route('boards.show', $board->slug), request()->routeIs('boards.show', 'posts.show')], ['Roadmap', route('boards.roadmap', $board->slug), request()->routeIs('boards.roadmap')], ['Changelog', route('boards.changelog', $board->slug), request()->routeIs('boards.changelog', 'boards.release')]] as [$label, $href, $active])
                         <a href="{{ $href }}" class="rounded px-3 py-2 {{ $active ? 'bg-zinc-100 font-semibold dark:bg-zinc-700' : 'hover:bg-zinc-50 dark:hover:bg-zinc-700' }}" @if ($active) aria-current="page" @endif>{{ $label }}</a>

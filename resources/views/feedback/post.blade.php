@@ -29,6 +29,8 @@
         </div>
     </article>
 
+    @include('feedback.partials.follow', ['board' => $board, 'post' => $post, 'following' => $following])
+
     @if ($releases->isNotEmpty())
         <section aria-labelledby="released-heading" class="card mb-6">
             <h2 id="released-heading" class="mb-2 text-lg font-semibold">Released in</h2>
@@ -60,7 +62,7 @@
             <ul class="mb-6 divide-y divide-zinc-200 dark:divide-zinc-700">
                 @foreach ($comments as $comment)
                     <li class="py-3">
-                        <p class="text-sm font-semibold">{{ $comment->author?->name ?? 'Former user' }}
+                        <p class="text-sm font-semibold">{{ $comment->authorName() }}
                             @if ($comment->by_team)<span class="ml-1 rounded bg-indigo-100 px-1.5 py-0.5 text-xs text-indigo-900 dark:bg-indigo-900 dark:text-indigo-100">Team</span>@endif
                             <span class="font-normal text-zinc-600 dark:text-zinc-400">· {{ $comment->created_at->toFormattedDateString() }}</span>
                         </p>

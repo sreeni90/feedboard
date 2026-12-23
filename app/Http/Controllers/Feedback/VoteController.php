@@ -13,14 +13,14 @@ class VoteController extends Controller
 {
     public function update(Request $request, string $post, ToggleVote $votes): JsonResponse|RedirectResponse
     {
-        $post = PublicBoards::anyPost($post);
+        $post = PublicBoards::anyPost($post, $request->user());
 
         return $this->respond($request, $post, $votes->cast($request->user(), $post), true);
     }
 
     public function destroy(Request $request, string $post, ToggleVote $votes): JsonResponse|RedirectResponse
     {
-        $post = PublicBoards::anyPost($post);
+        $post = PublicBoards::anyPost($post, $request->user());
 
         return $this->respond($request, $post, $votes->remove($request->user(), $post), false);
     }

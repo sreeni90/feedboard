@@ -4,12 +4,14 @@ namespace App\Models;
 
 use App\Enums\Moderation;
 use App\Enums\PostStatus;
+use App\Support\BoardAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Post extends Model
 {
@@ -65,6 +67,26 @@ class Post extends Model
     public function changelogs(): BelongsToMany
     {
         return $this->belongsToMany(Changelog::class);
+    }
+
+    public function githubLink(): HasOne
+    {
+        return $this->hasOne(GitHubLink::class);
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    /**
+     * Approved posts on an enabled board this person may read: public boards for
+     * everyone, private boards for workspace members and invited people.
+     */
+    public function scopeVisibleTo(Builder $query, ?User $user): Builder
+    {
+        return $query->where('posts.moderation', Moderation::Approved->value)
+            ->whereIn('posts.board_id', BoardAccess::visibleBoardIds($user));
     }
 
     /** Approved posts on an enabled board: the only posts a visitor may learn about. */

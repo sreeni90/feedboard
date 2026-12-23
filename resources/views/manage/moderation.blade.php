@@ -41,7 +41,7 @@
             <ul class="divide-y divide-zinc-200 dark:divide-zinc-700">
                 @foreach ($comments as $comment)
                     <li class="py-4">
-                        <p class="text-sm text-zinc-600 dark:text-zinc-400">On <a class="link" href="{{ route('manage.posts.show', [$workspace->slug, $comment->post_id]) }}">#{{ $comment->post_id }} {{ $comment->post->title }}</a> · {{ $comment->author?->name ?? 'Former user' }}</p>
+                        <p class="text-sm text-zinc-600 dark:text-zinc-400">On <a class="link" href="{{ route('manage.posts.show', [$workspace->slug, $comment->post_id]) }}">#{{ $comment->post_id }} {{ $comment->post->title }}</a> · {{ $comment->authorName() }}</p>
                         <p class="mt-1 whitespace-pre-line break-words">{{ $comment->body }}</p>
                         @include('manage.partials.comment-actions', ['comment' => $comment, 'return' => 'queue'])
                     </li>

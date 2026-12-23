@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Actions\Auth\RegisterUser;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
+use App\Models\BoardViewer;
 use App\Models\Invitation;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +35,13 @@ class RegisterController extends Controller
             return $invitation ? $invitation->email : false;
         }
 
+        // Someone added to a private board may create an account for that address only.
+        if ($mode === 'invite' && ($id = $request->session()->get('board_viewer.id'))) {
+            $viewer = BoardViewer::query()->with('board')->whereKey($id)->first();
+
+            return $viewer && $viewer->board->enabled && $viewer->board->isPrivate() ? $viewer->email : false;
+        }
+
         return false;
     }
 
@@ -52,7 +60,7 @@ class RegisterController extends Controller
 
         $data = $request->validated();
         if (is_string($allowed) && $data['email'] !== $allowed) {
-            return back()->withErrors(['email' => 'Use the address this invitation was sent to.'])->withInput();
+            return back()->withErrors(['email' => 'Use the address the invitation was sent to.'])->withInput();
         }
 
         $user = $register->handle($data);

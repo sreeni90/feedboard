@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'operator' => EnsureOperator::class,
             'recent.password' => RequireRecentPassword::class,
         ]);
+        // The unsubscribe token and the GitHub signature are the proof for these two.
+        $middleware->validateCsrfTokens(except: ['unsubscribe/*', 'github/webhook/*']);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })

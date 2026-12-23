@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Mail\BoardAccessMail;
 use App\Mail\InvitationMail;
 use App\Mail\SmtpTestMail;
+use App\Models\BoardViewer;
 use App\Models\Delivery;
 use App\Models\Invitation;
 use App\Models\User;
@@ -123,6 +125,9 @@ class Outbox
         return match ($delivery->kind) {
             'invitation' => self::buildInvitation($delivery),
             'smtp_test' => new SmtpTestMail,
+            // FeedBoard: follower emails and private board access.
+            'subscription', 'subscription_confirm' => Subscriptions::build($delivery),
+            'board_access' => self::buildBoardAccess($delivery),
             default => null,
         };
     }
@@ -136,6 +141,17 @@ class Outbox
         }
 
         return new InvitationMail($invitation, $invitation->token_encrypted);
+    }
+
+    private static function buildBoardAccess(Delivery $delivery): ?Mailable
+    {
+        $viewer = BoardViewer::query()->with('board.workspace')->find($delivery->subject_id);
+
+        if (! $viewer || ! $viewer->board->enabled || ! $viewer->board->isPrivate() || ! $viewer->token_encrypted) {
+            return null;
+        }
+
+        return new BoardAccessMail($viewer);
     }
 
     /** Retry deliveries that are due, in a bounded batch. */
