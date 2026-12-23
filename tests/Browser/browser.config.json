@@ -8,7 +8,8 @@
         "/",
         "/login",
         "/forgot-password",
-        "/b/feedback"
+        "/b/feedback",
+        "/unsubscribe/browser-check-unsubscribe-token-0123456789abcdef"
     ],
     "startPaths": [
         "/dashboard",
@@ -19,7 +20,10 @@
         "/profile",
         "/workspaces/create",
         "/operator",
-        "/b/feedback"
+        "/b/feedback",
+        "/w/{ws}/boards/1",
+        "/w/{ws}/posts/1",
+        "/b/partners"
     ],
     "exclude": [
         "^/logout",
@@ -30,7 +34,7 @@
         "^/reset-password",
         "/files/\\d+$"
     ],
-    "maxPages": 40,
+    "maxPages": 50,
     "errorForms": [
         {
             "name": "sign in with a wrong password",
@@ -46,6 +50,14 @@
             "removeRequired": true,
             "fields": {
                 "#field-email": "not-an-email"
+            }
+        },
+        {
+            "name": "follow with an invalid email",
+            "path": "/b/feedback",
+            "removeRequired": true,
+            "fields": {
+                "#follow-email": "not-an-email"
             }
         },
         {
@@ -85,6 +97,23 @@
             "fields": {
                 "#field-title": "",
                 "#field-body": ""
+            }
+        },
+        {
+            "name": "add a person with an invalid email",
+            "path": "/w/{ws}/boards/1",
+            "signedIn": true,
+            "fields": {
+                "#viewer-emails": "partner@example.org, not-an-email"
+            }
+        },
+        {
+            "name": "connect GitHub with a bad repository name",
+            "path": "/w/{ws}/boards/1",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-repository": "not a repository"
             }
         }
     ],
@@ -133,6 +162,26 @@
             "name": "installation",
             "match": "^/operator$",
             "label": "Installation (operator)"
+        },
+        {
+            "name": "board-settings",
+            "match": "^/w/[^/]+/boards/1$",
+            "label": "Board settings: visibility, people and GitHub"
+        },
+        {
+            "name": "request-github",
+            "match": "^/w/[^/]+/posts/1$",
+            "label": "Request with a linked GitHub issue (manager view)"
+        },
+        {
+            "name": "private-board",
+            "match": "^/b/partners$",
+            "label": "Private board"
+        },
+        {
+            "name": "unsubscribe",
+            "match": "^/unsubscribe/",
+            "label": "One-click unsubscribe"
         }
     ],
     "guestCrawl": [

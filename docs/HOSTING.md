@@ -38,6 +38,9 @@ Use the panel's actual PHP binary and path. If the panel has separate time field
 | --- | --- | --- |
 | Email retries | Every minute, bounded batches (`deliveries:retry`). | Owners see "Email not sent yet" and can press **Retry**. |
 | Expired invitations | Removed daily after 30 days (`invitations:purge`). | Still refused on every request; rows stay until removed. |
+| Follower emails | Up to 20 per change are sent right after the page answers; bigger batches and failed sends go every minute in bounded batches (`deliveries:retry`). | Up to 20 per change are still sent right after the page answers. Bigger batches and failed sends wait in the outbox. The change itself is saved either way. |
+| GitHub sync | Changes GitHub did not accept are retried every minute after a back-off (`github:sync`). | Only the first try, made at the time of the change, happens. |
+| Clean-up | Unconfirmed subscriptions after 7 days, webhook records and finished GitHub changes after 30 days (`feedboard:prune`, daily). | Rows stay until removed. |
 | Heartbeat | Recorded every minute (`starter:heartbeat`). | Dashboard and **Installation** say scheduled tasks are not running. |
 
 On a five-minute plan everything still works; retries just happen less often.

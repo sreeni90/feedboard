@@ -6,6 +6,7 @@ Keep the current release available until the new one passes its checks. Never re
 
 | Upgrading to | From |
 | --- | --- |
+| 0.2.0 | 0.1.0. One migration adds a board visibility column (existing boards stay public), comment source columns and the tables for board viewers, subscriptions and GitHub sync. No new required environment keys; `FEEDBOARD_GITHUB_API_URL` is optional (GitHub Enterprise Server only). Keep the cron entry: follower emails and GitHub retries run from it. |
 | 0.1.0 | First release; there is nothing to upgrade from yet. |
 
 Each release lists here which earlier versions it accepts.

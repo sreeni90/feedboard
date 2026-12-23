@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-23)
 
+- **Private boards:** a board can be public or private. A private board is readable only by active members of its workspace and by the verified email addresses a manager adds; everyone else gets 404 on every page, the follow form and the vote, comment and submission endpoints. Private pages send `X-Robots-Tag: noindex` and `Cache-Control: no-store`. Added people get an email whose link lets that address register in invite-only mode.
+- **Email subscriptions:** follow a request (status changes and published replies) or a board (new requests and status changes). Visitors confirm by a button on the emailed link (double opt-in); signed-in accounts with a verified address follow at once, and authors follow their own request by default. Every update has a one-click unsubscribe link and RFC 8058 `List-Unsubscribe` headers, plus "stop all emails to this address". Updates are queued in the outbox with the change (up to 20 sent right after the page answers, the rest by cron) and rebuilt at send time, so unsubscribed people and people who lost access get nothing.
+- **GitHub sync:** connect a board to a repository with a fine-grained token (stored encrypted), link requests to issues or open an issue from a request. Closing, not-planned and reopening sync both ways; FeedBoard comments are copied to the issue and issue comments wait for moderation. Signed webhook (`X-Hub-Signature-256`), one handling per delivery id, retries for outgoing changes. A private board is never copied to a public repository. See `docs/GITHUB.md`.
+- New scheduled commands: `github:sync` (every minute) and `feedboard:prune` (daily).
+- Updated Laravel to 13.49.
 - Publishing a release now builds the install ZIP and its SHA-256 file and attaches both to the release (`.github/workflows/release.yml`). The README explains how to install v0.1.0, which has no ZIP.
 
 ## 0.1.0 (2026-12-22)

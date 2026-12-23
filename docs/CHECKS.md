@@ -2,6 +2,21 @@
 
 Results of FeedBoard's own cases (A04-T01 to A04-T06) and the shared release cases (S-T01 to S-T10).
 
+## FeedBoard 0.2.0 run of 23 December 2026
+
+Environment: Laravel 13.49.0, PHP 8.3.6, MariaDB 10.11.14 and SQLite. The suite has 178 tests (37 new for 0.2.0); on MariaDB 174 pass and 4 are skipped, and on SQLite 175 pass and 3 are skipped (the process-race tests and the browser install).
+
+| Feature | Result | Evidence |
+| --- | --- | --- |
+| Private boards | Pass | `PrivateBoardTest`: a visitor and a signed-in outsider get 404 on the board, search, roadmap, changelog, release and request pages, submitting, voting (form and JSON), commenting and following, and nothing is stored; the home page does not list the board. Members and invited verified addresses can read and take part; an unverified address, a removed person, a revoked member and an account that changed its address cannot. Private pages send `X-Robots-Tag: noindex, nofollow`. Added people are emailed a link that opens invite-only registration for their own address only. Managers of another workspace and plain members cannot change the list. |
+| Email subscriptions | Pass | `SubscriptionTest`: opening the confirmation link confirms nothing, the button does; the form answers the same whether or not the address follows and resends at most every 10 minutes, and only the newest link works; status changes reach request and board followers once each (one email for an address that follows both), not the person who made the change; pending comments and requests notify nobody, a reply is announced once even if hidden and restored; the RFC 8058 POST unsubscribes without a session; an unsubscribe or a hidden request after the email was queued cancels it; followers who lost access to a private board get nothing; unconfirmed requests are deleted after 7 days. |
+| GitHub sync | Pass (with a stand-in for GitHub) | `GitHubSyncTest` with `Http::fake()` for the REST API and signed requests to the webhook: the token is checked with GitHub, stored encrypted and never shown; the webhook secret is shown once; a wrong or missing signature, an unknown key and an oversized body change nothing; a redelivery is handled once; closing, not-planned and reopening move the request and email followers without calling GitHub back; issue comments wait for moderation and bots, FeedBoard's own comments and repeats are skipped; FeedBoard status changes close and reopen the issue and team replies are posted with mentions defused; a GitHub outage leaves the change saved and is retried; a 404 stops retries at once; pull requests and issues linked elsewhere are refused; a private board is never copied to a public repository. Not run against a real GitHub repository. |
+| S-T06 SMTP and cron disabled | Pass | Follower emails are outbox rows written with the change; with mail or cron down the change is saved and the emails wait, as in the starter's `MailAndCronOutageTest`. |
+| S-T08 Long labels, keyboard and 360 px | Pass | Browser pass on a fresh install with long names: 12 guest pages, 34 signed-in pages and 9 forms with bad input, 55 checks and no problems. New pages covered: board settings with the visibility choice, people and GitHub sections, a request with a linked issue, a private board, the follow form (and its error) and the unsubscribe page. Screenshots in [docs/screenshots](screenshots/README.md). |
+| S-T10 Upgrade the previous release | Pass | The 0.2.0 migration applies on top of 0.1.0 data and rolls back cleanly on MariaDB. Existing boards stay public. |
+
+Not tried for real: delivery through a real SMTP server and a real mailbox's one-click unsubscribe button, a real GitHub repository and webhook, a screen reader and a real phone.
+
 ## FeedBoard run of 22 December 2026 (0.1.0, pre-release)
 
 Environment: FeedBoard from starter 0.1.0 (eb6c821), Laravel 13.48.0, PHP 8.3.6, MariaDB 10.11.14 and SQLite. The automated suite (138 tests: 104 from the starter, 34 for FeedBoard) passes on MariaDB; on SQLite 135 pass and 3 are skipped (the two process-race tests and the full browser install). CI run 50994472497 on commit 7a84885 passed all 138 tests, the race tests included, on PHP 8.3 with MySQL 8.4 and on PHP 8.4 with MariaDB 10.11, along with the code style check and the command-line install.
